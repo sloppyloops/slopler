@@ -1,0 +1,77 @@
+# MELODY alone: in key, both voices, recorded, ideas and back, kept
+wait 1500
+tap ARP
+expect page 4
+expect mel_voice 0
+expect scale 0
+wav out:tune.wav
+key w0 down 110
+wait 700
+expect mel_live 1
+shot out:mel-play.png
+key w0 up
+wait 900
+wavstop
+expect mel_live 0
+expect hits_all 0
+tap ARP
+expect mel_voice 1
+wav out:bass.wav
+key w0 down 110
+wait 900
+key w1 down 110
+wait 500
+key w1 up
+key w0 up
+wait 400
+wavstop
+# an idea, and back to what was: nothing is lost
+turn PRESET 1
+expect bass_on >0
+wait 400
+turn PRESET -1
+expect bass_on 0
+wait 400
+tap ARP
+turn PRESET 1
+expect tune_on >1
+expect bass_on 0
+tap PLAY
+wait 1200
+shot out:mel-idea.png
+expect mel_live 1
+wav out:song.wav
+wait 3000
+wavstop
+expect tune_on >1
+# recorded into the running pattern
+tap ARP
+tap REC
+key w1 down 100
+wait 300
+key w1 up
+expect bass_on 1
+tap REC
+tap PLAY
+wait 1500
+expect mel_live 0
+# the held keys act on it, the parts come back, EDIT mutes only the voice in hand
+tap EDIT
+tap EDIT
+tapkey b0
+expect page 0
+expect part 0
+expect hits_all >0
+# the key and the scale
+tap ARP
+turn K3 1
+expect key 1
+turn K4 1
+expect scale 1
+wait 5000
+expect dirty 0
+reboot
+wait 1500
+expect key 1
+expect scale 1
+expect bass_on 1

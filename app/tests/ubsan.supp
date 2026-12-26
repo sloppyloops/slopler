@@ -1,0 +1,3 @@
+# UBSan findings already reported (app/tests/FUZZ_FINDINGS.md), kept quiet so new ones stand out
+# base/include/fastmath.h fm_exp2f: b.i += n << 23 with n < 0 (left shift of a negative value)
+shift-base:fastmath.h

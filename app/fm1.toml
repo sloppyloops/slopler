@@ -1,0 +1,30 @@
+# SLOPLER: a sampler and slicer for the FM-1 that pulls loops from the SloppyLoops loop hub (tools/build.py)
+name = "SLOPLER"
+title = "SLOPLER"                # (the catalog's name; usb_manufacturer would give "SloppyLoops")
+id_prefix = "FM-1_57"
+usb_manufacturer = "SloppyLoops"
+usb_product = "SLOPLER LINK FM-1"   # "SLOPLER LINK": SLOPLER on the TrimUI Brick knows it by that (link.c)
+usb_serial = true
+o2 = ["core/engine/*.c"]        # sdcore, the shared sample engine (Sample Drum's), at -O2
+o2_cflags = ["-fno-builtin"]    # (no loop turned into a memcpy call: the engine runs from RAM)
+include = [".", "core/engine"]
+ram_layout = "packed"           # RAM code, data and the pool in one budget: the engine runs from RAM (sd_config.h SD_HOT)
+words = "words.tsv"
+ble = true                      # Bluetooth MIDI, on fm1-base's own stack (small; WiFi can sit beside it later)
+ble_stack = "own"
+wifi = true                     # WiFi on fm1-base's own stack (beside Bluetooth): the loop hub over our own TCP (net.c, hub.c)
+wifi_stack = "own"
+companion = true
+cpu2 = true                     # the second core renders parts 3 and 4 (app.c render_part)
+cpu2_fallback = true            # a unit whose second core misreads: one core, not a restart
+cpu2_stack = 8192               # (the render keeps each voice's settings on the stack)
+# the site and firmware.json
+tagline = "a sampler and slicer that pulls any loop from the hub, in time and in key"
+licence = "MPL-2.0"
+author = "SloppyLoops"
+description = "SLOPLER turns the FM-1 into a sampler and slicer. Browse the SloppyLoops loop hub from the FM-1 itself: every loop arrives at your tempo and in your key, whole bars, and plays locked to the sequencer. The keys play slices or one sample across the keyboard, the black keys roll, reverse and stutter, and a step sequencer with ratchets, chance and per-step pitch plays the slices back. Drive, fold, crush, delay and reverb, an LFO, MELODY (a tune and an 808 always in key), and every slice with its own settings. Leaves the SloppyLoops store on your FM-1."
+tags = ["sampler", "drum-machine", "sequencer", "groovebox"]
+screenshot = "docs/img/screen-hub.png"
+repo = "https://github.com/sloppyloops/slopler"
+# install: not set until the store launch (a release build refuses without it: SLOPLER is not in the published catalog yet)
+credits = "Built on fm1-base (Charles Vestal) and felucca-bsp (Leo Kuroshita); the sample engine is sdcore, shared with our Sample Drum firmware; the hub's signatures are checked with TweetNaCl's Ed25519 (public domain)."

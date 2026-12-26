@@ -1,0 +1,43 @@
+# tempo: FILL writes the break's track from its own timing; LOOP SYNCED follows the tempo
+wait 1500
+turn ALGO 1
+tap SEQ
+turn PRESET 1
+expect seq_on 16
+tap PLAY
+wav out:fill96.wav
+wait 2500
+wavstop
+turn K1 44
+expect bpm 140
+wav out:fill140.wav
+wait 2500
+wavstop
+tap PLAY
+# HOME: PLAYS AS down to LOOP SYNCED (whole, once -> loop -> loop synced)
+tap HOME
+turn ALGO -1
+turn ALGO -1
+turn ALGO -1
+expect slices 0
+key w0 down 100
+wait 400
+expect voices_on >0
+key w0 up
+wait 100
+expect voices_on 0
+shot out:tempo.png
+# a looped part heard (black key): a beat of it, then quiet; a loop the pattern started fades when it stops
+tapkey b0
+wait 200
+expect voices_on >0
+wait 900
+expect voices_on 0
+tap SEQ
+turn PRESET 1
+tap PLAY
+wait 600
+expect voices_on >0
+tap PLAY
+wait 100
+expect voices_on 0

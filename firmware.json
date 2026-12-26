@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "slopler",
+  "name": "SLOPLER",
+  "author": "SloppyLoops",
+  "license": "MPL-2.0",
+  "tagline": "a sampler and slicer that pulls any loop from the hub, in time and in key",
+  "description": "SLOPLER turns the FM-1 into a sampler and slicer. Browse the SloppyLoops loop hub from the FM-1 itself: every loop arrives at your tempo and in your key, whole bars, and plays locked to the sequencer. The keys play slices or one sample across the keyboard, the black keys roll, reverse and stutter, and a step sequencer with ratchets, chance and per-step pitch plays the slices back. Drive, fold, crush, delay and reverb, an LFO, MELODY (a tune and an 808 always in key), and every slice with its own settings. Leaves the SloppyLoops store on your FM-1.",
+  "tags": ["sampler", "drum-machine", "sequencer", "groovebox"],
+  "screenshot": "docs/img/screen-hub.png",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["bluetooth-midi", "usb-audio-in", "usb-audio-out", "wifi", "second-core", "velocity", "pressure", "screen-reader", "companion"]
+  },
+  "credits": "Built on fm1-base (Charles Vestal) and felucca-bsp (Leo Kuroshita); the sample engine is sdcore, shared with our Sample Drum firmware; the hub's signatures are checked with TweetNaCl's Ed25519 (public domain)."
+}

@@ -1,0 +1,27 @@
+# the layout before 25-12 (tests/legacy.sh): the project and slot table read from inside the keep slot once, kept at
+# their new place, never written there again; the pool sample below the new pool's end still plays
+flash_load out:legacy.bin
+reboot
+wait 2000
+expect bpm 120
+expect seq_on 2
+expect kit_src 1
+expect store_refused 0
+tapkey w0 100
+expect hits >0
+tap LFO
+wait 420
+tap LFO
+wait 420
+tap LFO
+wait 420
+tap LFO
+expect bpm 120
+wait 5000
+expect dirty 0
+reboot
+wait 2000
+expect bpm 120
+expect seq_on 2
+expect kit_src 1
+flash_dump out:migrated.bin

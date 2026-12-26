@@ -1,0 +1,61 @@
+# PATTERNS and SONG alone, as in FL: a loop each, changed when it is round, an empty one starts with an idea in the same key
+wait 1500
+tap ARP
+expect pattern 0
+expect patterns 0
+turn K3 3
+expect key 3
+turn PRESET 1
+expect patterns 1
+tap PLAY
+wait 400
+turn SELECT 1
+wait 50
+expect pattern 0
+expect pattern_next 1
+shot out:pat-next.png
+wait 2600
+expect pattern 1
+expect pattern_next -1
+expect patterns 2
+expect tune_on >0
+expect bass_on >0
+expect key 3
+# asked for and taken back
+turn SELECT 1
+turn SELECT -1
+expect pattern_next -1
+# the song: only the two that have something, round and round
+tap ENV
+expect song 1
+wait 2300
+expect pattern 0
+wait 2100
+expect pattern 1
+expect patterns 2
+tap ENV
+expect song 0
+tap PLAY
+wait 200
+# stopped: at once; scrolled past, an empty one stays empty
+turn SELECT 1
+wait 50
+turn SELECT 1
+wait 50
+expect pattern 3
+expect patterns 2
+wait 900
+expect patterns 3
+# SEL is undo: an idea taken back, never a clearing
+tap SEL
+expect patterns 3
+wait 400
+turn PRESET 1
+tap SEL
+expect patterns 3
+wait 5000
+reboot
+wait 1500
+expect pattern 3
+expect patterns 3
+expect key 3

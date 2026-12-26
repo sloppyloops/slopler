@@ -1,0 +1,14 @@
+# one bad answer from the hub (tests/hub-faults.sh sets which): nothing that plays is kept, the flash stays store-safe
+flash_load out:seed.bin
+reboot
+wait 4000
+turn PRESET 2
+wait 9000
+expect kit_src 0
+expect hub 0
+expect store_refused 0
+reboot
+wait 3000
+expect kit_src 0
+expect store_refused 0
+flash_dump out:after.bin

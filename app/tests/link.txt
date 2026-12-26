@@ -1,0 +1,236 @@
+# LINK: SLOPLER on the Brick on the cable (what its lights.c sends), the FM-1 as its keys
+usb plug
+wait 1500
+tap PLAY
+wait 300
+expect running 1
+# a mod wheel on channel 16 is not the Brick
+midi BF 01 40
+wait 50
+expect link 0
+wait 1200
+midi BF 01 0A
+midi BF 02 2D
+midi BF 03 0B
+midi BF 04 0A
+midi BF 05 14
+midi BF 06 00
+midi BF 07 02
+expect link 0
+midi BF 08 00
+wait 60
+expect link 1
+expect running 0
+expect bpm 130
+expect key 10
+expect scale 2
+midi BF 09 02
+midi BF 0A 00
+midi BF 0B 07
+wait 20
+expect pattern 2
+midi 97 00 7F
+midi 97 01 2A
+midi 97 08 3F
+midi 97 09 3F
+midi 97 0A 3F
+midi 97 0C 3F
+midi 92 24 34
+midi 92 25 0D
+midi 92 26 0D
+midi 92 27 0D
+midi 92 28 7F
+midi 92 2B 34
+wait 40
+shot out:link-tune.png
+# TUNE first: white 1 is step 1 on channel 3; nothing sounds here
+key w0 down 100
+midi FE 00 00
+wait 30
+expect_out USB 92 24 64
+expect held_out 1
+expect hits_all 0
+expect mel_live 0
+# another role while a key is down: the key still ends where it began
+tapkey b1
+midi FE 00 00
+expect role 1
+key w0 up
+midi FE 00 00
+wait 20
+expect_out USB 82 24 00
+expect held_out 0
+tapkey w7 90
+midi FE 00 00
+expect_out USB 91 2B 5A
+tapkey w8 91
+midi FE 00 00
+expect_no_out USB 91 2C 5B
+shot out:link-808.png
+midi FE 00 00
+# slices, the kit
+tapkey b2
+midi FE 00 00
+tapkey w15 80
+midi FE 00 00
+expect_out USB 90 33 4E
+tapkey b3
+midi FE 00 00
+tapkey w2 81
+midi FE 00 00
+expect_out USB 93 26 51
+# the held effects, on the sample; FX: on everything
+key b7 down 99
+midi FE 00 00
+wait 20
+expect_out USB 95 00 63
+key b7 up
+midi FE 00 00
+expect_out USB 85 00 00
+tap FX
+midi FE 00 00
+expect link_all 1
+key b9 down 98
+midi FE 00 00
+wait 20
+expect_out USB 95 15 65
+key b9 up
+midi FE 00 00
+key b10 down 97
+midi FE 00 00
+wait 20
+expect_out USB 95 06 5F
+key b10 up
+midi FE 00 00
+# steps of the drums
+# the rolls: of the drum ALGO chose (the hat first), the 808
+key b5 down 96
+midi FE 00 00
+wait 20
+expect_out USB 94 12 60
+key b5 up
+midi FE 00 00
+wait 20
+expect_out USB 84 12 00
+tapkey b1
+midi FE 00 00
+key b4 down 95
+midi FE 00 00
+wait 20
+expect_out USB 94 29 5F
+key b4 up
+midi FE 00 00
+tapkey b3
+midi FE 00 00
+turn ALGO 1
+midi FE 00 00
+tap SEQ
+midi FE 00 00
+expect link_seq 1
+tapkey w4 70
+midi FE 00 00
+expect_out USB 97 44 46
+turn ALGO 1
+midi FE 00 00
+tapkey w4 71
+midi FE 00 00
+expect_out USB 95 34 47
+shot out:link-steps.png
+midi FE 00 00
+# knobs, buttons
+# (velocities as the keys give them; a turn of 2 is two steps)
+turn K1 2
+midi FE 00 00
+expect_out USB B7 29 01
+turn K2 -1
+midi FE 00 00
+expect_out USB B7 33 7F
+tap PLAY
+midi FE 00 00
+expect_out USB 97 04 64
+tap SEL
+midi FE 00 00
+expect_out USB 97 01 64
+tap EDIT
+midi FE 00 00
+expect_out USB 97 08 64
+tap OCT+
+midi FE 00 00
+expect_out USB 97 11 64
+# the same as alone: SELECT the pattern, PRESET an idea, ENV the song
+turn SELECT 1
+midi FE 00 00
+expect_out USB 97 19 64
+midi BF 0A 04
+wait 20
+expect pattern_next 3
+shot out:link-next.png
+midi FE 00 00
+midi BF 09 03
+midi BF 0A 00
+wait 20
+expect pattern 3
+turn PRESET 1
+midi FE 00 00
+expect_out USB 97 14 64
+tap ENV
+midi FE 00 00
+expect_out USB 97 1A 64
+midi BF 08 04
+wait 20
+expect song 1
+tap HOME
+midi FE 00 00
+tapkey b0
+midi FE 00 00
+turn ALGO 1
+midi FE 00 00
+expect_out USB 97 13 64
+expect hits_all 0
+# a key held while the Brick's app closes: the heartbeat gone, on its own within two seconds, nothing stuck
+midi FE 00 00
+key w3 down 100
+wait 1000
+expect link 1
+wait 700
+expect link 0
+expect held_out 0
+expect bpm 130
+expect key 10
+key w3 up
+wait 1500
+expect voices_on 0
+shot out:link-over.png
+# only away a moment: its heartbeat back is enough
+midi FE 00 00
+wait 50
+expect link 1
+wait 1700
+expect link 0
+# back again, then the cable out
+midi BF 01 0A
+midi BF 02 2D
+midi BF 03 0B
+midi BF 04 0A
+midi BF 05 14
+midi BF 06 00
+midi BF 07 02
+midi BF 08 02
+wait 60
+expect link 1
+expect link_all 1
+key b8 down 100
+wait 50
+usb unplug
+wait 700
+expect link 0
+midi FE 00 00
+wait 50
+expect link 0
+key b8 up
+wait 50
+tapkey w0 100
+expect hits_all >0
+tap PLAY
+wait 300
+expect running 1

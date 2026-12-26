@@ -1,0 +1,22 @@
+# (tests/legacy.sh, run on the build before 25-12) a project, tracks and a pool sample, saved the old way
+wait 1500
+expect net_state 3
+spin PRESET -30
+spin PRESET 4
+wait 9000
+expect kit_src 1
+tap SEQ
+tapkey w0
+tapkey w4
+expect seq_on 2
+tap LFO
+wait 420
+tap LFO
+wait 420
+tap LFO
+wait 420
+tap LFO
+expect bpm 120
+wait 5000
+expect dirty 0
+flash_dump out:legacy.bin

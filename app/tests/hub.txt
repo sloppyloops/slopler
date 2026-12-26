@@ -1,0 +1,80 @@
+# the loop hub (docs/LOOPHUB.md) through tools/hubsim.py (tests/hub.sh): the list for the song (96 BPM, C phrygian), a
+# loop previewed (its first bar) and kept LOOP SYNCED at the song's tempo, exact whole bars; the pool's room chooses the
+# rate and, when even the lowest does not fit, the hub's whole bars that do; a new tempo, a new list, the loop at it
+flash_load out:seed.bin
+reboot
+wait 4000
+expect net_state 3
+expect net_kits 6
+expect bpm 96
+# the list for C phrygian (hub-api's ranking: in key first, atonal with them, then the nearest tempo): DUSTY BREAK,
+# HATS 128, GLASS PAD C (C major: the other family on the same root), then the other keys
+# part 1: GLASS PAD C (2 bars at 100 BPM): asked +3, onto C minor's relative major
+turn PRESET 4
+wait 700
+expect preview 0
+wait 6000
+expect preview -1
+expect kit_src 1
+expect hub 1
+expect sync 1
+expect kit_bpm100 9600
+expect kit_ms 5000
+expect kit_rate 22050
+expect store_refused 0
+tapkey w0 100
+expect hits >0
+shot out:hub-kept.png
+# part 2: HATS 128 (1 bar at 128): 2.5 s at 96 BPM, 22 kHz
+tapkey b1
+spin PRESET -30
+spin PRESET 3
+wait 9000
+expect part 1
+expect kit_src 1
+expect hub 1
+expect kit_ms 2500
+expect kit_rate 22050
+# part 3: LONG DRONE D (8 bars, 20 s at 96): not even 11 kHz fits beside the two: the hub's 413 names the whole bars
+# that do (2: 16 kHz fits them in the 44 KB left), and they are asked for
+tapkey b2
+spin PRESET -30
+spin PRESET 6
+wait 9000
+expect part 2
+expect kit_src 1
+expect hub 1
+expect kit_ms 5000
+expect kit_rate 16000
+expect store_refused 0
+shot out:hub-shorter.png
+# a new tempo (tap 120): the list follows (HATS, DUSTY, GLASS PAD, then SUB BASS AM first of the others: its own
+# tempo); part 1 takes SUB BASS AM at 120, 4 bars = 8 s, +3 (A minor onto C minor), over its own sectors
+tap LFO
+wait 420
+tap LFO
+wait 420
+tap LFO
+wait 420
+tap LFO
+expect bpm 120
+tap HOME
+wait 4000
+tapkey b0
+spin PRESET -30
+spin PRESET 5
+wait 9000
+expect part 0
+expect kit_src 1
+expect kit_bpm100 12000
+expect kit_ms 8000
+expect sync 1
+expect store_refused 0
+# kept across a reboot
+wait 6000
+reboot
+wait 3000
+expect kit_src 1
+expect hub 1
+expect store_refused 0
+flash_dump out:after.bin

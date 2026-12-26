@@ -1,0 +1,89 @@
+# SLOPLER smoke: the kit of four parts, pick and place, browsing the demo's samples, colour, tap tempo, autosave
+wait 1500
+expect part 0
+expect slices 0
+expect kit_src 0
+# a new sample plays whole; PLAYS AS up one: at its hits
+turn ALGO 1
+expect slices 16
+shot out:01-home.png
+# play slices
+tapkey w0 110
+tapkey w4 90
+expect hits 2
+expect cur_slice 4
+# black keys 1..4: the parts (heard)
+tapkey b1
+expect part 1
+expect slices 0
+tapkey b0
+expect part 0
+# PLAYS AS: down from 16 at hits -> whole -> loop -> loop synced; back up
+turn ALGO -2
+expect slices 0
+turn ALGO -1
+turn ALGO 3
+expect slices 16
+# the browser on the demo's samples: part 1 takes the stab, then the break again
+turn PRESET 1
+wait 400
+expect sample 1
+expect slices 0
+turn PRESET -1
+wait 400
+expect sample 0
+expect slices 0
+turn ALGO 1
+expect slices 16
+# pick and place: play slice 4 (the pick), on SEQ tap step 1; hold SEL: the keys are pads, pick slice 6, place on step 5
+tapkey w3 100
+tap SEQ
+tapkey w0
+expect seq_on 1
+press SEL
+tapkey w5 100
+release SEL
+expect cur_slice 5
+tapkey w4
+expect seq_on 2
+# tapping a placed pick again takes it away
+tapkey w4
+expect seq_on 1
+tapkey w4
+tap PLAY
+wav out:seq.wav
+wait 2500
+wavstop
+expect running 1
+expect hits >6
+shot out:02-seq.png
+tap PLAY
+# FX: drive on the kit, a delay send on the part
+tap FX
+turn ALGO 1
+turn PRESET 10
+turn K1 20
+shot out:03-fx.png
+# tap tempo (LFO): four taps 500 ms apart: 120
+tap LFO
+wait 420
+tap LFO
+wait 420
+tap LFO
+wait 420
+tap LFO
+expect bpm 120
+# mute (EDIT) and back
+tap EDIT
+tap EDIT
+# GLOBAL
+tap GLO
+shot out:04-global.png
+# it saves by itself while stopped; a reboot brings it all back
+wait 5000
+expect dirty 0
+reboot
+wait 1500
+expect seq_on 2
+expect bpm 120
+expect slices 16

@@ -1,0 +1,31 @@
+# the rolling buffer's keys on the running pattern: ROLL 1/16 repeats exactly a 1/16 at the tempo, TAPE STOP falls
+# silent, REVERSE plays the mix backwards (tests/perf.sh checks the WAVs)
+wait 1500
+turn ALGO 1
+tap SEQ
+turn PRESET 1
+tap PLAY
+wait 1200
+wav out:live.wav
+wait 1000
+wavstop
+key b5 down
+wait 300
+wav out:roll16.wav
+wait 1000
+wavstop
+key b5 up
+wait 500
+key b9 down
+wait 50
+wav out:tape.wav
+wait 1200
+wavstop
+key b9 up
+wait 500
+key b7 down
+wav out:reverse.wav
+wait 500
+wavstop
+key b7 up
+tap PLAY

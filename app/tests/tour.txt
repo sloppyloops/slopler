@@ -1,0 +1,43 @@
+# a screenshot of every page (for review: build/tour/*.png)
+wait 1500
+key w2 down 110
+wait 60
+shot out:01-home-playing.png
+key w2 up
+turn ALGO -2
+shot out:02-home-loop.png
+turn ALGO 2
+tap FX
+turn ALGO 2
+turn PRESET 8
+turn K1 15
+shot out:03-fx.png
+tap SEQ
+turn PRESET 1
+tapkey b1
+tapkey w0
+tapkey w4
+tapkey w8
+tapkey w12
+turn K3 -4
+tapkey b2
+press SEL
+tapkey w2 100
+release SEL
+tapkey w2
+tapkey w6
+tapkey w10
+tap PLAY
+wait 900
+shot out:04-seq.png
+key w4 down 100
+wait 40
+turn K4 2
+shot out:05-seq-step.png
+key w4 up
+tap GLO
+wait 300
+shot out:06-global.png
+tap HOME
+wait 100
+shot out:07-home-seq.png

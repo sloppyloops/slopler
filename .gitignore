@@ -1,0 +1,5 @@
+build/
+samples/
+__pycache__/
+.claude/
+.venv-fm1/

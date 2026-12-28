@@ -1,0 +1,28 @@
+# tests/hub-keepcut.sh: a hub loop kept on part 1, then a browse past both demos to another hub loop whose preview and
+# keep are cut: part 1 still has its first loop, whole, LOOP SYNCED; across a reboot too
+flash_load out:seed.bin
+reboot
+wait 4000
+turn PRESET 4
+wait 9000
+expect kit_src 1
+expect hub 1
+expect kit_ms 5000
+shot out:kept.png
+turn PRESET -4
+turn PRESET 2
+wait 9000
+expect kit_src 1
+expect hub 1
+expect sync 1
+expect kit_ms 5000
+expect store_refused 0
+tapkey w0 100
+expect hits >0
+shot out:after-cut.png
+reboot
+wait 3000
+expect kit_src 1
+expect hub 1
+expect kit_ms 5000
+flash_dump out:after.bin

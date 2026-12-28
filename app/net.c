@@ -51,6 +51,7 @@ static struct {
     uint32_t dl_cap;                     /* 0, or the bars it was cut to (the hub's whole did not fit) */
     uint32_t dl_max, dl_bars;            /* asked: the room, the bars (0 all) */
     int dl_semis;
+    uint8_t dl_atomic;                   /* a keep into free sectors only: the part's own sample untouched until it lands */
     char bind[96];                       /* the request as the signature binds it */
     uint8_t head[16];                    /* the kit's first 16 bytes: written last */
     uint8_t page[256];                   /* bytes on their way to the flash (a page program) */
@@ -272,6 +273,7 @@ static uint8_t preview_ram[PREVIEW_MAX] __attribute__((aligned(4))) PLAT_POOL;
 
 static void net_done(int part, int preview, uint32_t off, uint32_t size);   /* ui.c: the part takes it */
 static void net_part_quiet(int part);    /* ui.c: the part plays the demo while its own sectors are rewritten */
+static void net_keep_failed(int part);   /* ui.c: a keep that did not land: the part back on its own sample */
 static int net_fetch_bars(int k, int part, int preview, uint32_t bars);
 static void ovc_keep(int k, const uint8_t *kit, uint32_t size);
 
@@ -284,6 +286,7 @@ static void net_fail(const char *why)
     N.state = N.dl_index ? (N.listed ? NS_READY : NS_FAILED) : NS_FAILED;
     if (!N.dl_index) app_say("LOAD FAILED", N.why);
     N.list_at = plat_ms();
+    if (!N.dl_index && !N.dl_preview && N.dl_part >= 0) net_keep_failed(N.dl_part);
 }
 
 static void net_get(const char *path)
@@ -342,9 +345,16 @@ static int net_fetch_bars(int k, int part, int preview, uint32_t bars)
         N.dl_max = PREVIEW_MAX;
         bars = 1;
     } else {
-        uint64_t used = pool_used(SL, NPARTS, part);
+        /* atomic when it can be: into sectors no part uses (the part's own sample stays whole and playable until the
+         * new one has landed and checked out), if they hold the whole loop at least at the hub's lowest rate (about half
+         * the index's 22 kHz size, at the song's tempo); else, as before, its own sectors too (the part quiet meanwhile) */
+        uint64_t used = pool_used(SL, NPARTS, part), mine = pool_used(SL, NPARTS, -1) & ~used;
+        uint32_t free_room = pool_room(used | mine);
+        float est = (float)KIT_HEADER + (float)(e->size > KIT_HEADER ? e->size - KIT_HEADER : 0u) *
+                    ((float)e->bpm100 / (float)song_bpm100()) * 0.5f;
         N.dl_ram = 0;
-        N.dl_max = pool_room(used);
+        N.dl_atomic = free_room >= KIT_HEADER + 4096u && (float)free_room >= est;
+        N.dl_max = N.dl_atomic ? free_room : pool_room(used);
         if (N.dl_max < KIT_HEADER + 4096u) return -3;
     }
     N.dl_index = 0;
@@ -388,7 +398,7 @@ static void net_head(void)
     N.dl_size = len - NET_SIG;
     if (!N.dl_ram) {                     /* where it goes: free sectors away from what the part plays, else its own too */
         uint64_t used = pool_used(SL, NPARTS, N.dl_part), own = pool_used(SL, NPARTS, -1) & ~used;
-        int32_t at = pool_find(used, own, N.dl_size);
+        int32_t at = N.dl_atomic ? pool_find(used | own, 0, N.dl_size) : pool_find(used, own, N.dl_size);
         if (at < 0) { net_fail("NO ROOM"); return; }
         N.dl_base = (uint32_t)at;
         if (own & (((uint64_t)1 << ((N.dl_size + 4095u) / 4096u)) - 1u) << ((uint32_t)at - POOL_LO) / 4096u)

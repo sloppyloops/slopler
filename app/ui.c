@@ -317,6 +317,19 @@ static void audition_step(void)         /* once a frame: the auditions of looped
         if (aud_until[k] && (int32_t)(now - aud_until[k]) >= 0) { aud_until[k] = 0; ev_push(EV_RELEASE, k, 0, 0, 0, 64); }
 }
 
+/* how a part played before a browse began: back when the browse ends on its own sample (a keep that failed, the
+ * preview left), so a loop kept LOOP SYNCED with its cuts is the same loop after a browse that took nothing */
+static part_t br_saved;
+static int br_saved_part = -1;
+static void br_restore(int part)
+{
+    uint32_t f;
+    if (br_saved_part != part) return;
+    f = plat_lock();
+    P.part[part] = br_saved;
+    plat_unlock(f);
+}
+
 /* net.c: a part's own sectors are about to be erased (its sample loads over them): it plays the demo meanwhile */
 static void net_part_quiet(int part)
 {
@@ -325,6 +338,23 @@ static void net_part_quiet(int part)
     if (pv_part == part) pv_part = -1;
     sd_set_sample(&E, part, &SL[part].s.s);
     plat_unlock(f);
+}
+
+/* net.c: a keep did not land (cut, refused, no room): the part plays its own sample again, whole (a keep goes into
+ * free sectors, so that sample was never touched), and says so */
+static void net_keep_failed(int part)
+{
+    char t[48];
+    if (pv_part == part) {
+        pv_part = -1;
+        ui.br_have = -1;
+        br_restore(part);
+        ev_push(EV_SAMPLE, part, 0, 0, 0, 0);
+    }
+    ui.vis = 1;
+    ui.redraw = 1;
+    t_put(t_put(t, "LOAD FAILED: "), N.why);
+    app_say(t, SL[part].s.name);
 }
 
 /* net.c: a fetch is done. A preview: the part plays it now (its kept sample comes back if the browse moves on); a
@@ -386,6 +416,17 @@ static void browse_step(void)
     k = br_net(ui.br_idx);
     if (k < 0) {                         /* the demo's: no fetch */
         if (now - ui.br_at < 60u) return;   /* (not on every detent of a quick turn) */
+        if (ui.br_have != ui.br_idx) {   /* heard at once, through the preview slot: the part's own sample stays its own */
+            uint32_t f = plat_lock();    /* (a browse that passes a demo on the way to a hub loop loses nothing) */
+            slot_demo(&PV, ui.br_idx);
+            pv_part = ui.br_part;
+            sd_set_sample(&E, ui.br_part, &PV.s.s);
+            plat_unlock(f);
+            ui.br_have = ui.br_idx;
+            part_sample_changed(ui.br_part);
+            audition(ui.br_part, 0);
+        }
+        if (now - ui.br_at < 1500u) return;   /* rested on it: taken, like a hub loop's keep (no flash write per detent) */
         {
             uint32_t f = plat_lock();
             if (pv_part == ui.br_part) pv_part = -1;
@@ -393,8 +434,7 @@ static void browse_step(void)
             sd_set_sample(&E, ui.br_part, &SL[ui.br_part].s.s);
             plat_unlock(f);
         }
-        part_sample_changed(ui.br_part);
-        audition(ui.br_part, 0);
+        ui.br_have = -1;
         slots_save();
         ui.br_wait = 0;
         return;
@@ -498,6 +538,8 @@ static void special_turn(int id, int d)
     case SP_SAMPLE: {                    /* the library, an entry a detent */
         int n = br_count();
         if (!ui.br_wait && pv_part != cur_part) {   /* a browse starts from the part's own sample (its entry, by name) */
+            br_saved = P.part[cur_part];     /* (and how it plays: given back if the browse ends without a new one) */
+            br_saved_part = cur_part;
             if (SL[cur_part].src == SLOT_DEMO) ui.br_idx = SL[cur_part].demo;
             else {
                 int e;
@@ -513,6 +555,7 @@ static void special_turn(int id, int d)
         if (pv_part == cur_part && ui.br_have != ui.br_idx) {   /* moved off the preview: the kept sample */
             pv_part = -1;
             ui.br_have = -1;
+            br_restore(cur_part);
             ev_push(EV_SAMPLE, cur_part, 0, 0, 0, 0);
         }
         br_info(t, ui.br_idx, n);

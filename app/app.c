@@ -993,7 +993,7 @@ int app_expect(const char *what, int *got)
         switch (i) {
         case 0: *got = PP.slices; break;
         case 1: *got = SL[cur_part].src; break;
-        case 2: *got = SL[cur_part].demo; break;
+        case 2: *got = SLOT(cur_part)->demo;   /* the demo the part plays (a browse plays it at once, takes it at rest) */ break;
         case 3: *got = SQ.running; break;
         case 4: *got = track_step(cur_part); break;
         case 5: *got = ui_page(); break;

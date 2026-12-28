@@ -12,5 +12,6 @@ t "perf keys" sh tests/perf.sh
 t "heartbeat (USB driver)" sh tests/heartbeat.sh
 t "loop hub (store-safe)" sh tests/hub.sh
 t "loop hub faults" sh tests/hub-faults.sh
+t "loop hub keep cut" sh tests/hub-keepcut.sh
 [ -n "$OLD" ] && t "legacy layout moved" sh tests/legacy.sh "$OLD"
 [ $f = 0 ] && echo "all: passed" || { echo "all: $f FAILED"; exit 1; }

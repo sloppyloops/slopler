@@ -1218,7 +1218,7 @@ static void draw_glo(void)
     }
     {
         char *q = t;
-        if (N.server_ip) { q = t_put(q, N.server_name); q = t_put(q, ": "); q = t_int(q, br_count() - BR_DEMO); t_put(q, " LOOPS"); }
+        if (N.server_ip) { q = t_put(q, N.server_name); q = t_put(q, ": "); q = t_int(q, br_count() - BR_DEMO); t_put(q, br_count() - BR_DEMO == 1 ? " LOOP" : " LOOPS"); }
         else { q = t_put(q, "WIFI "); t_put(q, N.state == NS_WAIT_WIFI ? "NOT JOINED" : wifi_name()); }
         cv_text(120, 68, &FONT_T, t, N.state == NS_FAILED ? C_GO : C_GRAY);
         if (N.state == NS_FAILED) cv_text(120, 79, &FONT_T, N.why, C_GO);
@@ -1511,7 +1511,7 @@ void app_frame(void)
         if (N.state == NS_READY && N.listed && hinted_bpm != song_bpm100() && ui.page == PG_HOME && !ui.br_wait) {
             char a[24], b[24];
             hinted_bpm = song_bpm100();
-            t_put(t_int(t_put(t_int(a, br_count() - BR_DEMO), " LOOPS AT "), (int32_t)((hinted_bpm + 50u) / 100u)), " BPM");
+            t_put(t_int(t_put(t_int(a, br_count() - BR_DEMO), br_count() - BR_DEMO == 1 ? " LOOP AT " : " LOOPS AT "), (int32_t)((hinted_bpm + 50u) / 100u)), " BPM");
             t_put(b, "TURN SAMPLE");
             app_say(a, b);
             ui.msg_until = plat_ms() + 4000u;   /* (longer than a value: it is the way in) */

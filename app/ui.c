@@ -260,6 +260,19 @@ static int br_net(int e)                /* entry e -> the server's index, -1 for
     for (i = 0; i < N.listed; i++) if (N.kit[i].nsamples <= 1u && n++ == e) return i;
     return -1;
 }
+/* the browser's second line: where in the list, and what a hub loop is (it comes at the song's tempo and key, so its
+ * bars and its role are what tell two apart): "3/8 2 BARS DRUMS" */
+static void br_info(char *t, int e, int n)
+{
+    static const char *const ROLE[] = { "DRUMS", "BASS", "KEYS", "PAD", "LEAD", "VOCAL", "FX" };
+    int k = br_net(e), r;
+    char *q = t_int(t_put(t_int(t, e + 1), "/"), n);
+    if (k < 0) { t_put(q, " DEMO"); return; }
+    q = t_int(t_put(q, " "), N.kit[k].bars);
+    q = t_put(q, N.kit[k].bars == 1u ? " BAR" : " BARS");
+    for (r = 0; r < 7; r++)
+        if (N.kit[k].roles >> r & 1u) { t_put(t_put(q, " "), ROLE[r]); break; }
+}
 static const char *br_name(int e) { int k = br_net(e); return k >= 0 ? N.kit[k].name : e == 0 ? "DEMO BREAK" : "DEMO STAB"; }
 static int same_name(const char *a, const char *b) { while (*a && *a == *b) a++, b++; return *a == *b; }
 static int kit_count(void) { int i, n = 0; for (i = 0; i < N.listed; i++) n += N.kit[i].nsamples > 1u; return n; }
@@ -502,7 +515,7 @@ static void special_turn(int id, int d)
             ui.br_have = -1;
             ev_push(EV_SAMPLE, cur_part, 0, 0, 0, 0);
         }
-        t_put(t_int(t_put(t_int(t, ui.br_idx + 1), " / "), n), "");
+        br_info(t, ui.br_idx, n);
         app_say(br_name(ui.br_idx), t);
         ui.vis = 1;
         return;
@@ -1447,7 +1460,20 @@ void app_frame(void)
     ui.was_dirty = dirty;
     if (dirty && !SQ.running && now - ui.dirty_at > 4000u && ui.held_white < 0 && !ui.br_wait && project_save() == 0)
         ui.redraw = 1;
-    if (net_changed) { net_changed = 0; if (ui.page == PG_GLO || browsing_shown()) D.vis = 1; ui.redraw = 1; }
+    if (net_changed) {
+        static uint32_t hinted_bpm;      /* a new list for the song: say so once, and where to turn (the hub is the point) */
+        net_changed = 0;
+        if (ui.page == PG_GLO || browsing_shown()) D.vis = 1;
+        ui.redraw = 1;
+        if (N.state == NS_READY && N.listed && hinted_bpm != song_bpm100() && ui.page == PG_HOME && !ui.br_wait) {
+            char a[24], b[24];
+            hinted_bpm = song_bpm100();
+            t_put(t_int(t_put(t_int(a, br_count() - BR_DEMO), " LOOPS AT "), (int32_t)((hinted_bpm + 50u) / 100u)), " BPM");
+            t_put(b, "TURN SAMPLE");
+            app_say(a, b);
+            ui.msg_until = plat_ms() + 4000u;   /* (longer than a value: it is the way in) */
+        }
+    }
     if (ui.vis) { ui.vis = 0; D.vis = 1; }
     if (ui.page == PG_GLO) { static uint32_t at; if (now - at > 500u) { at = now; D.vis = 1; } }
     if (ui.full) { ui.full = 0; lcd_fill(0, 0, 240, 240, C_BLACK); ui.redraw = 1; D.vis = 1; }

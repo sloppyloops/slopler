@@ -24,7 +24,8 @@ commits = [hex(s) for s in range(0x97000, 0xB9000, 4096) if b[s:s + 4] == b'SLK1
 sys.exit(1 if commits else 0)
 P
     python3 ../tools/store_safe.py check $D/seed.bin $D/after.bin --host > $D/store-safe.txt; r3=$?
-    if [ $rc = 0 ] && [ $r2 = 0 ] && [ $r3 = 0 ]; then echo "  ok   $1"; else echo "FAIL  $1 (script $rc, commit $r2, store-safe $r3): $D"; grep "^FAIL" $D/log.txt; fails=$((fails+1)); fi
+    grep -vq '"fault": null' $D/hub.jsonl; r4=$?   # the damaged answer was really asked for (else the case proves nothing)
+    if [ $rc = 0 ] && [ $r2 = 0 ] && [ $r3 = 0 ] && [ $r4 = 0 ]; then echo "  ok   $1"; else echo "FAIL  $1 (script $rc, commit $r2, store-safe $r3, fault asked $r4): $D"; grep "^FAIL" $D/log.txt; fails=$((fails+1)); fi
 }
 run body-bit-flipped "{\"$KEEP\": \"flip:3000\"}"
 run kit-header-flipped "{\"$KEEP\": \"flip:44\"}"

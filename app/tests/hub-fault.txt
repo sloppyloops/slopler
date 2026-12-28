@@ -1,8 +1,9 @@
 # one bad answer from the hub (tests/hub-faults.sh sets which): nothing that plays is kept, the flash stays store-safe
+# (PRESET 4: the third hub entry, GLASS PAD C = PadC100xx, the one the faults damage; hub.txt picks it the same way)
 flash_load out:seed.bin
 reboot
 wait 4000
-turn PRESET 2
+turn PRESET 4
 wait 9000
 expect kit_src 0
 expect hub 0

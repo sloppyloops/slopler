@@ -302,13 +302,15 @@ static void part_loop_synced(int part)
     pt->p.marked = 0;
 }
 static uint32_t aud_until[NPARTS];       /* a looped part heard: let go at this time (0: none) */
-static void audition(int part, int slice)
+/* hold_ms: how long a gated part sounds (0: a beat of it) */
+static void audition_for(int part, int slice, uint32_t hold_ms)
 {
     const sd_params *p = &P.part[part].p;
     int gate = P.part[part].play == PLAY_GATE;
     ev_push(EV_HIT, part, p->slices >= 2 ? slice : 0, 105, 0, gate ? 64 : 0);
-    if (gate) aud_until[part] = plat_ms() + (uint32_t)(60000.0f / seq_bpm()) + 1u;   /* (a loop heard: a beat of it) */
+    if (gate) aud_until[part] = plat_ms() + (hold_ms ? hold_ms : (uint32_t)(60000.0f / seq_bpm())) + 1u;   /* (a loop heard: a beat of it) */
 }
+static void audition(int part, int slice) { audition_for(part, slice, 0); }
 static void audition_step(void)         /* once a frame: the auditions of looped parts let go after their beat */
 {
     uint32_t now = plat_ms();
@@ -378,7 +380,9 @@ static void net_done(int part, int preview, uint32_t off, uint32_t size)
         ui.br_have = ui.br_idx;
         part_sample_changed(part);
         if (PV.hub) part_loop_synced(part);
-        audition(part, 0);
+        /* a hub loop's preview is its whole first bar (at the song's tempo already): heard whole, not a beat of it, so a
+         * visitor judges the loop and not its first hit */
+        audition_for(part, 0, PV.hub && PV.s.s.rate ? (uint32_t)((uint64_t)PV.s.s.len * 1000u / PV.s.s.rate) : 0);
         return;
     }
     for (k = 0; k < NPARTS; k++) {
